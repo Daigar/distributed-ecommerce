@@ -1,0 +1,54 @@
+services:
+  app:
+    build: .
+    container_name: ecommerce_app
+    ports:
+      - "3000:3000"
+    environment:
+      - SHARD_COUNT=3
+      - SHARD1_HOST=shard1
+      - SHARD1_PORT=5432
+      - SHARD2_HOST=shard2
+      - SHARD2_PORT=5432
+      - SHARD3_HOST=shard3
+      - SHARD3_PORT=5432
+    depends_on:
+      - shard1
+      - shard2
+      - shard3
+
+  shard1:
+    image: postgres:15-alpine
+    container_name: shard1
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: ecommerce_db
+    ports:
+      - "5431:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  shard2:
+    image: postgres:15-alpine
+    container_name: shard2
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: ecommerce_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  shard3:
+    image: postgres:15-alpine
+    container_name: shard3
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: ecommerce_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
